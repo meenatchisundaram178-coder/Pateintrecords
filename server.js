@@ -18,6 +18,7 @@ mongoose.connect(process.env.MONGO_URL)
 
 // ---------- PATIENT SCHEMA ----------
 const patientSchema = new mongoose.Schema({
+    // Patient Demographics
     branch: String,
     name: String,
     age: Number,
@@ -26,32 +27,39 @@ const patientSchema = new mongoose.Schema({
     email: String,
     address: String,
 
+    // Refractive Error / Prescription (OD - Right Eye)
     sph_od: String,
     cyl_od: String,
     axis_od: String,
     add_od: String,
 
+    // Refractive Error / Prescription (OS - Left Eye)
     sph_os: String,
     cyl_os: String,
     axis_os: String,
     add_os: String,
 
+    // Examination Details
     vision_od: String,
     vision_os: String,
-    pd: String,
+    pd: String, // Pupillary Distance
 
+    // History and Notes
     systemicHistory: String,
     ocularHistory: String,
     eyeConditions: String,
     notes: String,
 
+    // Appointment
     nextAppointment: String,
 
+    // Billing/Sales
     total: Number,
     advance: Number,
     remaining: Number,
     coatings: [String],
 
+    // Product Details
     frameType: String,
     lensType: String,
     contactLens: String,
@@ -66,7 +74,7 @@ app.get("/", (req, res) => {
     res.send("Backend is running!");
 });
 
-// Add new patient
+// Add new patient (CREATE)
 app.post("/add-patient", async (req, res) => {
     try {
         const patient = new Patient(req.body);
@@ -78,7 +86,7 @@ app.post("/add-patient", async (req, res) => {
     }
 });
 
-// Get all patients
+// Get all patients (READ all)
 app.get("/patients", async (req, res) => {
     try {
         const patients = await Patient.find();
@@ -88,7 +96,7 @@ app.get("/patients", async (req, res) => {
     }
 });
 
-// Get single patient by ID
+// Get single patient by ID (READ one)
 app.get("/patient/:id", async (req, res) => {
     try {
         const patient = await Patient.findById(req.params.id);
@@ -99,8 +107,24 @@ app.get("/patient/:id", async (req, res) => {
     }
 });
 
-// Delete patient by ID
-app.delete("/patient/:id", async (req, res) => {
+// Update patient by ID (UPDATE) - *Route added for completeness*
+app.put("/patient/:id", async (req, res) => {
+    try {
+        const patient = await Patient.findByIdAndUpdate(
+            req.params.id, 
+            req.body, 
+            { new: true, runValidators: true } // Return the updated document, run schema validators
+        );
+        if (!patient) return res.status(404).json({ message: "Patient not found" });
+        res.json({ message: "Patient updated successfully", patient });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
+
+// Delete patient by ID (DELETE) - THIS IS THE CORRECTED ROUTE
+app.delete("/delete-patient/:id", async (req, res) => {
     try {
         const patient = await Patient.findByIdAndDelete(req.params.id);
         if (!patient) return res.status(404).json({ message: "Patient not found" });
